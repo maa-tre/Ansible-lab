@@ -1,0 +1,13 @@
+---
+- name: Task 10.8 - Safe Reboot
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Restart the managed node
+      ansible.builtin.reboot:
+        msg: "Rebooting via Ansible lab"
+        pre_reboot_delay: 5
+        post_reboot_delay: 10
+        test_command: uptime
+

@@ -1,0 +1,37 @@
+---
+- name: Production Style User Setup
+  hosts: web
+  become: yes
+  vars:
+    new_user: deployer
+    # In production, this would be an encrypted hash from Ansible Vault
+    # This sets the password to 'StrongPass123'
+    user_password: "{{ 'StrongPass123' | password_hash('sha512') }}"
+
+  tasks:
+    - name: Create the deployer group
+      group:
+        name: "{{ new_user }}"
+        state: present
+
+    - name: Create the deployer user
+      user:
+        name: "{{ new_user }}"
+        group: "{{ new_user }}"
+        shell: /bin/bash
+        password: "{{ user_password }}"
+        create_home: yes
+
+    - name: Set up authorized keys for the new user
+      authorized_key:
+        user: "{{ new_user }}"
+        state: present
+        key: "{{ lookup('file', '~/.ssh/deployer_key.pub') }}"
+
+    - name: Add deployer to sudoers with password requirement
+      copy:
+        content: "{{ new_user }} ALL=(ALL) ALL"
+        dest: "/etc/sudoers.d/{{ new_user }}"
+        mode: '0440'
+        validate: 'visudo -cf %s'
+

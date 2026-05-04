@@ -1,0 +1,21 @@
+---
+- name: Task 10.7 - Toggle Apache 10 Times
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Toggle service and wait
+      block:
+        - name: Loop through stop/start 5 cycles (10 total changes)
+          ansible.builtin.service:
+            name: apache2
+            state: "{{ item }}"
+          # This repeats the list [stopped, started] 5 times
+          loop: "{{ ['stopped', 'started'] * 10 }}"
+          register: toggle_out
+
+        - name: Pause for 3 seconds between every toggle
+          ansible.builtin.pause:
+            seconds: 5
+          loop: "{{ toggle_out.results }}"
+

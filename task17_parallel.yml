@@ -1,0 +1,22 @@
+---
+- name: Task 17 - Rolling Update Simulation
+  hosts: all
+  # Only handle 1 host at a time to ensure 100% uptime elsewhere
+  serial: 1 
+  
+  tasks:
+    - name: Step 1 - Take host out of the load balancer
+      debug:
+        msg: "Simulating: Removing {{ inventory_hostname }} from LB"
+
+    - name: Step 2 - Update Application
+      debug:
+        msg: "Simulating: Updating app on {{ inventory_hostname }}"
+
+    - name: Step 3 - Wait for health check
+      pause:
+        seconds: 5
+
+    - name: Step 4 - Put host back in the load balancer
+      debug:
+        msg: "Simulating: {{ inventory_hostname }} is back online"

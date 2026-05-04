@@ -1,0 +1,27 @@
+---
+- name: Deploy Static Page (The Copy Version)
+  hosts: web
+  become: yes
+  vars:
+    student_name: "Amar"
+    # WITHOUT A TEMPLATE, YOU MUST MANUALLY TYPE THE SYSTEM INFO HERE
+    manual_hostname: "node1"
+    manual_ram: "1024 MB"
+    manual_ip: "192.168.56.11"
+
+  tasks:
+    - name: Use Copy module to send static text
+      copy:
+        content: |
+          <html>
+          <body>
+            <h1>Welcome, {{ student_name }}!</h1>
+            <hr>
+            <p>Managed Node: {{ manual_hostname }}</p>
+            <p>Total Memory: {{ manual_ram }}</p>
+            <p>IP Address: {{ manual_ip }}</p>
+            <p><b>Note:</b> This data was typed manually into the playbook.</p>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+

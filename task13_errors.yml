@@ -1,0 +1,24 @@
+---
+- name: Task 13 - Error Handling Lab
+  hosts: web
+  tasks:
+    - name: This command will fail but we will ignore it
+      ansible.builtin.command: /usr/bin/false
+      ignore_errors: yes
+
+    - name: This task runs only because we ignored the error above
+      ansible.builtin.debug:
+        msg: "I am running despite the failure!"
+
+    - name: Check for a specific word in output
+      ansible.builtin.command: 'echo "Error: Database is down"'
+      register: shell_result
+      failed_when: "'Error' in shell_result.stdout"
+
+    - name: Check uptime (won't show as 'changed')
+      ansible.builtin.command: uptime
+      register: uptime_out
+      changed_when: false
+
+  
+

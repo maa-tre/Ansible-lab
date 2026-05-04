@@ -1,0 +1,29 @@
+---
+- name: Task 14.2 - HTML Recovery Scenario
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Web Deployment Block
+      block:
+        - name: Try to deploy the Main Website
+          ansible.builtin.template:
+            src: ~/ansible-labs/webserver/templates/index.html.j2  # Imagine this file is missing or broken
+            dest: /var/www/html/index.html
+
+      rescue:
+        - name: Fallback to Maintenance Page
+          ansible.builtin.copy:
+            content: "<h1>System Maintenancee</h1><p>We are fixing the site, check back soon!</p>"
+            dest: /var/www/html/index.html
+
+        - name: Log the failure
+          ansible.builtin.debug:
+            msg: "Main site deployment failed. Recovery page is now active."
+
+      always:
+        - name: Ensure Apache is always running
+          ansible.builtin.service:
+            name: apache2
+            state: started
+

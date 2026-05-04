@@ -1,0 +1,35 @@
+---
+- name: Rolling Update with Load Balancer Delegation
+  hosts: webservers
+  serial: 1  # This is CRITICAL: It tells Ansible to do one server at a time
+  become: true
+
+  tasks:
+    - name: Take the server out of the Load Balancer
+      lineinfile:
+        path: /etc/nginx/sites-available/ansible_lb
+        regexp: 'server {{ ansible_host }};'
+        line: '# server {{ ansible_host }}; # Maintenance mode'
+      delegate_to: loadbalancer
+      notify: Reload Nginx on LB
+
+    - name: Perform Maintenance on the Webserver (Simulated)
+      apt:
+        name: htop
+        state: latest
+      # You could put your actual website update code here
+
+    - name: Put the server back into the Load Balancer
+      lineinfile:
+        path: /etc/nginx/sites-available/ansible_lb
+        regexp: '# server {{ ansible_host }}; # Maintenance mode'
+        line: 'server {{ ansible_host }};'
+      delegate_to: loadbalancer
+      notify: Reload Nginx on LB
+
+  handlers:
+    - name: Reload Nginx on LB
+      service:
+        name: nginx
+        state: reloaded
+      delegate_to: loadbalancer

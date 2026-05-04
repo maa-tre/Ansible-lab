@@ -1,0 +1,18 @@
+
+---
+- name: Managed Node File Operations
+  hosts: web
+  become: yes
+  tasks:
+    - name: Create a new directory for lab data
+      file:
+        path: /home/amar/lab_data
+        state: directory
+        owner: vagrant
+        mode: '0755'
+
+    - name: Create a simple text file
+      copy:
+        content: "This file was created by Ansible Task 4\n"
+        dest: /home/amar/lab_data/info.txt
+

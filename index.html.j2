@@ -1,0 +1,26 @@
+<html>
+<head>
+    <title>Ansible Report</title>
+    <style>
+        .high-ram { color: green; font-weight: bold; }
+        .low-ram { color: orange; }
+    </style>
+</head>
+<body>
+    <h1>Report for {{ student_name }}</h1>
+    <p>Server Name: {{ ansible_hostname }}</p>
+    
+    <!-- This logic is impossible with the 'copy' module -->
+    <p>Memory Status: 
+        {% if ansible_memtotal_mb > 1000 %}
+            <span class="high-ram">High Capacity ({{ ansible_memtotal_mb }} MB)</span>
+        {% else %}
+            <span class="low-ram">Standard Capacity ({{ ansible_memtotal_mb }} MB)</span>
+        {% endif %}
+    </p>
+
+    <p>OS Version: {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+</body>
+</html>
+
+

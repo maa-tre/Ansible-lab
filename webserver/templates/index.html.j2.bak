@@ -1,0 +1,9 @@
+<html>
+  <body>
+    <h1>Welcome to {{ app_name }}</h1>
+    <p>Running on: {{ ansible_hostname }}</p>
+    <p>Port: {{ http_port }}</p>
+  </body>
+</html>
+
+

@@ -1,0 +1,17 @@
+---
+- name: Deploy Web Infrastructure
+  hosts: web
+  become: yes
+  vars:
+   app_name: "OVERRIDDEN via site.yml"
+  vars_files:
+    - task12_secrets.yml
+
+  roles:
+    - webserver
+
+  tasks:
+    - name: Use secret data in a task
+      ansible.builtin.debug:
+        msg: "The database user is {{ db_user }} and the password is {{ db_pass }}"
+

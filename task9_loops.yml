@@ -1,0 +1,17 @@
+---
+- name: Install Multiple Packages with Loops
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Install a list of utility tools
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - git
+        - curl
+        - vim
+        - htop
+        - tree
+

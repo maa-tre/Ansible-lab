@@ -1,0 +1,6 @@
+---
+# defaults file for webserver
+http_port: 80
+app_name: "My Ansible Lab"
+
+

@@ -1,0 +1,28 @@
+---
+- name: Task 18 - Delegation and Local Action
+  hosts: all
+  vars:
+    log_path: "/tmp/ansible_deploy.log"
+
+  tasks:
+    - name: Ensure a dummy file exists on node1
+      file:
+        path: /tmp/app_version.txt
+        state: touch
+
+    - name: Log the deployment on the CONTROL NODE (Method A)
+      local_action:
+        module: lineinfile
+        path: "{{ log_path }}"
+        line: "SUCCESS: Managed {{ inventory_hostname }} at {{ ansible_date_time.iso8601 }}"
+        create: yes
+      become: false  # Runs as 'amar' on your local machine, not sudo
+
+    - name: Verify the local log exists (Method B)
+      shell: "ls -l {{ log_path }}"
+      delegate_to: localhost
+      register: log_status
+
+    - name: Show the result of the local check
+      debug:
+        var: log_status.stdout

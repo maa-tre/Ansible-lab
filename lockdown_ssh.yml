@@ -1,0 +1,28 @@
+---
+- name: Harden SSH - Disable Password Authentication
+  hosts: all
+  become: yes
+  tasks:
+    - name: Ensure PasswordAuthentication is set to 'no' in main config
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+        state: present
+
+    - name: Disable PasswordAuthentication in all .conf files (Cloud-Init overrides)
+      shell: "sed -i 's/PasswordAuthentication yes/PasswordAuthentication no/g' /etc/ssh/sshd_config.d/*.conf"
+      failed_when: false  # Don't fail if the directory is empty
+
+    - name: Disable Keyboard Interactive Authentication
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^KbdInteractiveAuthentication'
+        line: 'KbdInteractiveAuthentication no'
+        state: present
+
+    - name: Restart SSH service to apply changes
+      service:
+        name: ssh
+        state: restarted
+

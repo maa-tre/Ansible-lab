@@ -1,0 +1,31 @@
+---
+- name: Configure Nginx Load Balancer
+  hosts: lb
+  become: true
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: latest
+        update_cache: yes
+
+    - name: Deploy LB Configuration
+      template:
+        src: lb_config.j2
+        dest: /etc/nginx/sites-available/ansible_lb
+
+    - name: Enable configuration
+      file:
+        src: /etc/nginx/sites-available/ansible_lb
+        dest: /etc/nginx/sites-enabled/ansible_lb
+        state: link
+
+    - name: Remove default Nginx site
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+
+    - name: Restart Nginx to apply changes
+      service:
+        name: nginx
+        state: restarted
